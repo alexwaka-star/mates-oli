@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#2B5B84" />
+  <rect x="44" y="44" width="424" height="424" rx="84" fill="#F8F7F4" />
+  <circle cx="256" cy="256" r="144" fill="#2B5B84" opacity="0.1" />
+  <text x="256" y="246" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="136" font-weight="800" fill="#2B5B84">Oli</text>
+  <g stroke="#2B5B84" stroke-width="16" stroke-linecap="round">
+    <line x1="158" y1="326" x2="198" y2="326" />
+    <line x1="178" y1="306" x2="178" y2="346" />
+    <line x1="236" y1="312" x2="276" y2="340" />
+    <line x1="276" y1="312" x2="236" y2="340" />
+    <line x1="314" y1="326" x2="354" y2="326" />
+  </g>
+  <circle cx="334" cy="306" r="8" fill="#2E7D5B" />
+  <circle cx="334" cy="346" r="8" fill="#2E7D5B" />
+</svg>

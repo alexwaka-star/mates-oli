@@ -1,0 +1,2246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#2B5B84" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Mates Oli" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>Mates Oli</title>
+  <style>
+    :root {
+      --bg: #F8F7F4;
+      --card: #FFFFFF;
+      --ink: #1F2A33;
+      --muted: #5F6D78;
+      --line: #E4E1D9;
+      --accent: #2B5B84;
+      --accent-soft: #EBF2F7;
+      --ok-bg: #E7F4EC;
+      --ok-border: #2E7D5B;
+      --ok-ink: #1F5B41;
+      --warn-bg: #FDF4E3;
+      --warn-border: #C4821D;
+      --warn-ink: #7F5008;
+      --radius: 18px;
+      --shadow: 0 4px 18px rgba(31, 42, 51, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.48;
+      min-height: 100dvh;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 16px 22px;
+    }
+
+    .screen { display: none; flex: 1; flex-direction: column; }
+    .screen.active { display: flex; }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      min-height: 44px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--accent);
+      letter-spacing: -0.01em;
+    }
+
+    .sync-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #B8C2C9;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .sync-dot.online { background: var(--ok-border); }
+    .sync-dot.pending { background: var(--warn-border); }
+
+    .icon-btn {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 12px;
+      min-width: 42px;
+      height: 42px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .icon-btn:active { transform: scale(0.97); }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .home-hero {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-top: 8px;
+    }
+
+    .home-title {
+      margin: 0;
+      font-size: 1.45rem;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .home-sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    /* Mode selector */
+    .mode-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mode-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .mode-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      padding: 12px 10px;
+      cursor: pointer;
+      text-align: center;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .mode-btn span {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      margin-top: 2px;
+      opacity: 0.9;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    /* Primary & secondary buttons */
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 1.1rem;
+      font-weight: 700;
+      padding: 16px 20px;
+      border-radius: 14px;
+      cursor: pointer;
+      min-height: 56px;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn-primary:active { transform: scale(0.985); }
+    .btn-primary:disabled { opacity: 0.55; cursor: default; }
+
+    .btn-secondary {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--accent);
+      font-size: 0.98rem;
+      font-weight: 700;
+      padding: 13px 16px;
+      border-radius: 13px;
+      cursor: pointer;
+      min-height: 48px;
+    }
+
+    .btn-ghost {
+      border: 1px dashed #B9C8D5;
+      background: transparent;
+      color: var(--accent);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 11px;
+      cursor: pointer;
+      align-self: flex-start;
+    }
+    .btn-ghost:active { background: var(--accent-soft); }
+
+    /* Progress bar & peldaño */
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      background: #E7E4DC;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .step-dots {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .step-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #DCD8CE;
+    }
+    .step-dot.on { background: var(--accent); }
+
+    /* Question card */
+    .q-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .pill.orto { background: #EFEAF7; color: #543D7B; }
+    .pill.intruso { background: #FBF1E3; color: #8B5712; }
+
+    .q-text {
+      font-size: 1.15rem;
+      line-height: 1.52;
+      margin: 0 0 14px;
+      color: var(--ink);
+    }
+    .q-text strong { color: #102A43; font-weight: 800; }
+
+    /* Visual hint scaffold */
+    .hint-area {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .hint-box {
+      display: none;
+      background: #F4F7FA;
+      border: 1px solid #CFDCE8;
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 0.94rem;
+      color: #21374B;
+    }
+    .hint-box.open { display: block; }
+
+    .hint-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .hint-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 6px 0;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1px solid #C6D6E4;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .chip.qmark {
+      background: #FFF7E6;
+      border: 1.5px dashed #C4821D;
+      color: #8A5609;
+    }
+
+    .frac-bar {
+      display: flex;
+      width: 100%;
+      border: 2px solid var(--accent);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 8px 0;
+      background: #FFFFFF;
+    }
+    .frac-cell {
+      flex: 1;
+      text-align: center;
+      padding: 10px 2px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      border-right: 1px solid #B5C9DA;
+      color: var(--accent);
+    }
+    .frac-cell:last-child { border-right: none; }
+    .frac-cell.filled {
+      background: #D6E6F3;
+      color: #163A59;
+    }
+
+    /* 4 large tactile answer buttons */
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      min-height: 58px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 2px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: background 0.12s, border-color 0.12s, transform 0.08s;
+    }
+    .opt-btn:active:not(:disabled) { transform: scale(0.99); }
+
+    .opt-letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--bg);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.88rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .opt-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-ink);
+    }
+    .opt-btn.correct .opt-letter {
+      background: var(--ok-border);
+      color: #FFFFFF;
+    }
+
+    .opt-btn.retry {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-ink);
+      opacity: 0.82;
+    }
+    .opt-btn.retry .opt-letter {
+      background: var(--warn-border);
+      color: #FFFFFF;
+    }
+
+    /* Feedback banner */
+    .feedback {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 0.96rem;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok {
+      background: var(--ok-bg);
+      border: 1px solid #B7DEC8;
+      color: var(--ok-ink);
+    }
+    .feedback.warn {
+      background: var(--warn-bg);
+      border: 1px solid #EBD0A0;
+      color: var(--warn-ink);
+    }
+    .feedback-title {
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .next-wrap {
+      margin-top: 14px;
+      display: none;
+    }
+    .next-wrap.show { display: block; }
+
+    /* Summary screen */
+    .summary-card {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 26px 20px;
+    }
+    .summary-emoji {
+      font-size: 2.6rem;
+      line-height: 1;
+    }
+    .summary-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 6px 0;
+    }
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 10px;
+    }
+    .stat-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .stat-lbl {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Parent Panel & Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 30, 38, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .panel-section h3 {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .field input[type="text"],
+    .field input[type="password"],
+    .field input[type="url"],
+    .field select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      font-size: 0.95rem;
+      background: #FCFBF9;
+      color: var(--ink);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .checkbox-row input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+    .status-note {
+      font-size: 0.86rem;
+      color: var(--muted);
+      min-height: 20px;
+    }
+    .status-note.ok { color: var(--ok-ink); font-weight: 600; }
+    .status-note.err { color: var(--warn-ink); font-weight: 600; }
+
+    .history-item {
+      border-top: 1px solid var(--line);
+      padding-top: 8px;
+      font-size: 0.85rem;
+      color: var(--ink);
+    }
+    .history-item:first-child { border-top: none; padding-top: 0; }
+    .history-meta {
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- ==================== PANTALLA INICIO ==================== -->
+    <section id="screen-home" class="screen active">
+      <div class="topbar">
+        <div class="brand">
+          <span id="sync-dot" class="sync-dot" title="Estado de sincronización"></span>
+          <span>Mates Oli</span>
+        </div>
+        <button id="btn-open-parents" class="icon-btn" aria-label="Panel Padres">⚙️</button>
+      </div>
+
+      <div class="card home-hero">
+        <div>
+          <h1 id="home-greeting" class="home-title">Hola, Oli</h1>
+          <p id="home-sub" class="home-sub">Nube, Galleta y Mochi ya tienen los retos listos. Sin prisas y sin reloj.</p>
+        </div>
+
+        <div class="mode-box">
+          <span id="mode-hint" class="mode-label">Ritmo de hoy</span>
+          <div class="mode-toggle" role="group" aria-label="Modo de energía">
+            <button id="mode-fuerte" class="mode-btn" type="button">
+              Modo Fuerte
+              <span>10 retos · mente fresca</span>
+            </button>
+            <button id="mode-suave" class="mode-btn" type="button">
+              Modo Suave
+              <span>7 retos · tarde tranquila</span>
+            </button>
+          </div>
+        </div>
+
+        <button id="btn-start" class="btn-primary" type="button">Nueva clase</button>
+      </div>
+    </section>
+
+    <!-- ==================== PANTALLA SESIÓN ==================== -->
+    <section id="screen-session" class="screen">
+      <div class="topbar">
+        <button id="btn-exit-session" class="icon-btn" type="button">← Inicio</button>
+        <div class="step-dots" aria-label="Nivel actual">
+          <span class="step-dot" id="p-dot-1"></span>
+          <span class="step-dot" id="p-dot-2"></span>
+          <span class="step-dot" id="p-dot-3"></span>
+        </div>
+        <button id="btn-speak" class="icon-btn" type="button" aria-label="Leer en voz alta">🔊 Leer</button>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+        <span id="progress-text" style="font-size:0.84rem;font-weight:700;color:var(--muted);">1 / 10</span>
+      </div>
+
+      <div class="card">
+        <div class="q-meta">
+          <span id="q-pill" class="pill">Reto</span>
+        </div>
+
+        <p id="q-text" class="q-text"></p>
+
+        <div class="hint-area">
+          <button id="btn-hint" class="btn-ghost" type="button">Ver pista visual</button>
+          <div id="hint-box" class="hint-box"></div>
+        </div>
+
+        <div id="options-list" class="options"></div>
+
+        <div id="feedback-box" class="feedback">
+          <div id="feedback-title" class="feedback-title"></div>
+          <div id="feedback-body"></div>
+        </div>
+
+        <div id="next-wrap" class="next-wrap">
+          <button id="btn-next" class="btn-primary" type="button">Siguiente</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANTALLA CIERRE ==================== -->
+    <section id="screen-done" class="screen">
+      <div class="topbar">
+        <div class="brand">Mates Oli</div>
+      </div>
+
+      <div class="card summary-card">
+        <div class="summary-emoji">🌿</div>
+        <h2 id="done-title" style="margin:0;">¡Sesión terminada!</h2>
+        <p id="done-msg" class="home-sub"></p>
+
+        <div class="summary-stats">
+          <div class="stat-box">
+            <div id="stat-total" class="stat-val">10</div>
+            <div class="stat-lbl">Retos completados</div>
+          </div>
+          <div class="stat-box">
+            <div id="stat-clean" class="stat-val">8</div>
+            <div class="stat-lbl">A la primera</div>
+          </div>
+        </div>
+
+        <button id="btn-done-home" class="btn-primary" type="button">Volver al inicio</button>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL PADRES ==================== -->
+    <section id="screen-parents" class="screen">
+      <div class="topbar">
+        <button id="btn-close-parents" class="icon-btn" type="button">← Volver</button>
+        <div class="brand">Panel Padres</div>
+        <div style="width:42px;"></div>
+      </div>
+
+      <div class="panel-section">
+        <h3>Puente Google Sheets</h3>
+        <div class="field">
+          <label for="cfg-url">URL Web App (/exec)</label>
+          <input id="cfg-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div class="field">
+          <label for="cfg-key">Clave secreta</label>
+          <input id="cfg-key" type="password" placeholder="Tu CLAVE_SECRETA" />
+        </div>
+        <div class="row-2">
+          <button id="btn-save-cfg" class="btn-secondary" type="button">Guardar</button>
+          <button id="btn-ping" class="btn-secondary" type="button">Probar conexión</button>
+        </div>
+        <div class="row-2">
+          <button id="btn-sync-now" class="btn-secondary" type="button">Sincronizar hoja</button>
+          <button id="btn-flush-queue" class="btn-secondary" type="button">Reenviar pendientes (0)</button>
+        </div>
+        <div id="cfg-status" class="status-note"></div>
+      </div>
+
+      <div class="panel-section">
+        <h3>Voz en el móvil</h3>
+        <div class="field">
+          <label for="voice-select">Voz en español</label>
+          <select id="voice-select"></select>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="voice-rate">Velocidad (<span id="rate-val">0.95</span>)</label>
+            <input id="voice-rate" type="range" min="0.7" max="1.25" step="0.05" value="0.95" />
+          </div>
+          <div class="field">
+            <label for="voice-pitch">Tono (<span id="pitch-val">1.0</span>)</label>
+            <input id="voice-pitch" type="range" min="0.8" max="1.2" step="0.05" value="1.0" />
+          </div>
+        </div>
+        <label class="checkbox-row">
+          <input id="voice-auto" type="checkbox" />
+          Lectura automática al abrir cada reto
+        </label>
+        <button id="btn-test-voice" class="btn-secondary" type="button">Probar voz</button>
+      </div>
+
+      <div class="panel-section">
+        <h3>PIN del Panel Padres</h3>
+        <div class="row-2">
+          <input id="cfg-new-pin" type="password" inputmode="numeric" maxlength="6" placeholder="Nuevo PIN (4-6 dígitos)" style="padding:11px 12px;border-radius:10px;border:1px solid var(--line);" />
+          <button id="btn-save-pin" class="btn-secondary" type="button">Cambiar PIN</button>
+        </div>
+        <div id="pin-status" class="status-note"></div>
+      </div>
+
+      <div class="panel-section">
+        <h3>Últimas sesiones y respaldo</h3>
+        <button id="btn-copy-backup" class="btn-secondary" type="button">Copiar resumen de respaldo</button>
+        <div id="backup-status" class="status-note"></div>
+        <div id="history-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal PIN -->
+  <div id="pin-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 style="margin:0;color:var(--accent);">Acceso Panel Padres</h3>
+      <p style="margin:0;font-size:0.88rem;color:var(--muted);">Introduce el PIN (inicial: 1234).</p>
+      <input id="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" style="padding:12px;border-radius:10px;border:1px solid var(--line);font-size:1.1rem;text-align:center;letter-spacing:0.25em;" />
+      <div id="pin-error" class="status-note err"></div>
+      <div class="row-2">
+        <button id="btn-pin-cancel" class="btn-secondary" type="button">Cancelar</button>
+        <button id="btn-pin-ok" class="btn-primary" style="min-height:48px;padding:10px;" type="button">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // 1. ALMACENAMIENTO LOCAL Y CONFIGURACIÓN
+      // ============================================================
+      const KEYS = {
+        CFG: 'mates_oli_cfg_v1',
+        SHEET_CACHE: 'mates_oli_sheet_cache_v1',
+        QUEUE: 'mates_oli_pending_queue_v1',
+        HISTORY: 'mates_oli_local_history_v1',
+        REVIEW: 'mates_oli_spaced_review_v1',
+        SEEN_ORTO: 'mates_oli_seen_orto_v1'
+      };
+
+      const DEFAULT_CFG = {
+        url: '',
+        key: '',
+        pin: '1234',
+        voiceURI: '',
+        rate: 0.95,
+        pitch: 1.0,
+        autoSpeak: false
+      };
+
+      const DEFAULT_TEMARIO = [
+        { id: 'mcm', nombre: 'm.c.m.', nivelInicial: 1, peso: 3, modo: 'FUERTE' },
+        { id: 'mcd', nombre: 'm.c.d.', nivelInicial: 1, peso: 3, modo: 'FUERTE' },
+        { id: 'reparto_resto', nombre: 'Repartos con resto', nivelInicial: 1, peso: 3, modo: 'FUERTE' },
+        { id: 'fracciones', nombre: 'Fracciones', nivelInicial: 1, peso: 3, modo: 'FUERTE' },
+        { id: 'decimales', nombre: 'Decimales', nivelInicial: 1, peso: 2, modo: 'FUERTE' },
+        { id: 'unidades', nombre: 'Unidades', nivelInicial: 1, peso: 2, modo: 'FUERTE' },
+        { id: 'calculo_mental', nombre: 'Cálculo mental', nivelInicial: 1, peso: 4, modo: 'SUAVE' },
+        { id: 'tablas_inversas', nombre: 'Tablas inversas', nivelInicial: 1, peso: 4, modo: 'SUAVE' },
+        { id: 'caza_intruso', nombre: 'Caza al intruso', nivelInicial: 1, peso: 3, modo: 'AMBOS' }
+      ];
+
+      const FALLBACK_ORTO = [
+        {
+          id: 'fb_o1', tipo: 'ORTOGRAFIA', nivel: 1,
+          enunciado: 'En el corral, **Nube** y **Galleta** ____ tranquilas antes del atardecer.',
+          opciones: ['estaban', 'estavan', 'hestaban', 'estában'], correcta: 0,
+          pista: 'Piensa en los verbos acabados en -aba, -abas, -ábamos. ¿Llevan b o v?',
+          explicacion: 'El pretérito imperfecto de los verbos en -ar siempre se escribe con b: estaban.'
+        },
+        {
+          id: 'fb_o2', tipo: 'ORTOGRAFIA', nivel: 1,
+          enunciado: 'Antes de salir al conservatorio, Olivia ____ sus zapatillas de danza.',
+          opciones: ['recojió', 'recogió', 'reccogió', 'recojio'], correcta: 1,
+          pista: 'Viene de «recoger». Los verbos en -ger/-gir conservan su letra ante e/i, y es aguda acabada en vocal.',
+          explicacion: 'Recoger va con g (salvo ante a/o) y «recogió» lleva tilde por ser aguda acabada en vocal.'
+        },
+        {
+          id: 'fb_o3', tipo: 'ORTOGRAFIA', nivel: 1,
+          enunciado: '**Canela** puso un ____ enorme y **Pimienta** se quedó mirando.',
+          opciones: ['uevo', 'guevo', 'huevo', 'huévo'], correcta: 2,
+          pista: 'Las palabras que empiezan por hue-, hie- o hui- llevan siempre una letra muda delante.',
+          explicacion: 'Delante del diptongo ue- al principio de palabra siempre va h: huevo.'
+        },
+        {
+          id: 'fb_o4', tipo: 'ORTOGRAFIA', nivel: 1,
+          enunciado: 'El gato **Mochi** se durmió encima del cuaderno de ____.',
+          opciones: ['matematicas', 'matemáticas', 'matemátícas', 'matematícas'], correcta: 1,
+          pista: 'Separa en sílabas: ma-te-MÁ-ti-cas. Es esdrújula: ¿cuándo llevan tilde las esdrújulas?',
+          explicacion: '«Matemáticas» es esdrújula y las esdrújulas llevan tilde siempre.'
+        },
+        {
+          id: 'fb_o5', tipo: 'ORTOGRAFIA', nivel: 1,
+          enunciado: 'El pato **Daisy** ____ al estanque nada más abrir la puerta del jardín.',
+          opciones: ['iba', 'iva', 'hiba', 'íba'], correcta: 0,
+          pista: 'Es del verbo «ir» en pasado (-ba). Nunca lleva h ni v.',
+          explicacion: 'Las formas del pasado de «ir» (iba, ibas, íbamos) siempre van con b y sin h.'
+        },
+        {
+          id: 'fb_o6', tipo: 'ORTOGRAFIA', nivel: 1,
+          enunciado: '**Pelusitas** y **Cruasán** mordisquearon la ____ fresca del suelo.',
+          opciones: ['ierba', 'hierva', 'hierba', 'yerba'], correcta: 2,
+          pista: 'Empieza por hie- (lleva h) y la planta se escribe con b, no como «hervir».',
+          explicacion: '«Hierba» (la planta) va con h por empezar en hie- y con b.'
+        },
+        {
+          id: 'fb_o7', tipo: 'ORTOGRAFIA', nivel: 2,
+          enunciado: 'En el ensayo de danza la ____ sonaba despacio para marcar cada paso.',
+          opciones: ['musica', 'música', 'musíca', 'músíca'], correcta: 1,
+          pista: 'Di las sílabas en alto: MÚ-si-ca. Cae en la antepenúltima sílaba.',
+          explicacion: '«Música» es esdrújula, así que lleva tilde siempre.'
+        },
+        {
+          id: 'fb_o8', tipo: 'ORTOGRAFIA', nivel: 2,
+          enunciado: 'A **Mochi** le encanta saltar por el ____ cuando nadie mira.',
+          opciones: ['jardin', 'jardín', 'gardín', 'járdin'], correcta: 1,
+          pista: 'Es aguda (jar-DÍN). Atajo de las agudas: llevan tilde si acaban en N, S o vocal.',
+          explicacion: '«Jardín» es aguda acabada en n, por eso lleva tilde en la i.'
+        },
+        {
+          id: 'fb_o9', tipo: 'ORTOGRAFIA', nivel: 2,
+          enunciado: 'Después de correr un rato suave, Olivia ____ un buen trago de agua.',
+          opciones: ['bevió', 'bebio', 'bebió', 'vebió'], correcta: 2,
+          pista: 'Viene de «beber» (dos b) y el golpe de voz cae al final, acabando en vocal.',
+          explicacion: '«Beber» lleva dos b y «bebió» lleva tilde por ser aguda acabada en vocal.'
+        },
+        {
+          id: 'fb_o10', tipo: 'ORTOGRAFIA', nivel: 2,
+          enunciado: 'En clase de danza hicieron un ____ muy limpio antes de saludar.',
+          opciones: ['jiro', 'giro', 'gíro', 'jiró'], correcta: 1,
+          pista: 'Piensa en «girar» y «girasol». Es llana acabada en vocal.',
+          explicacion: '«Giro» se escribe con g y no lleva tilde porque es llana acabada en vocal.'
+        },
+        {
+          id: 'fb_o11', tipo: 'ORTOGRAFIA', nivel: 2,
+          enunciado: 'Hoy ____ sol en el patio y **Nube** se tumbó a descansar.',
+          opciones: ['hacia', 'hacía', 'acía', 'hasía'], correcta: 1,
+          pista: 'Viene de «hacer» (con h) y lleva tilde en la i para separar el hiato ha-cí-a.',
+          explicacion: '«Hacía» lleva h (de hacer) y tilde en la i por hiato.'
+        },
+        {
+          id: 'fb_o12', tipo: 'ORTOGRAFIA', nivel: 2,
+          enunciado: 'El ____ del estanque reflejaba las nubes de la tarde.',
+          opciones: ['árbol', 'arbol', 'árvol', 'arból'], correcta: 0,
+          pista: 'Es llana (ÁR-bol). Las llanas llevan tilde cuando NO acaban en N, S ni vocal.',
+          explicacion: '«Árbol» es llana acabada en l (no es N, S ni vocal), así que lleva tilde.'
+        }
+      ];
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+      function saveJSON(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+      }
+
+      let cfg = Object.assign({}, DEFAULT_CFG, loadJSON(KEYS.CFG, {}));
+      let sheetCache = loadJSON(KEYS.SHEET_CACHE, { temario: [], ortografia: [], retosPersonalizados: [], historialReciente: [] });
+      let currentMode = detectDefaultMode();
+      let session = null;
+
+      // ============================================================
+      // 2. UTILIDADES MATEMÁTICAS Y DE TEXTO
+      // ============================================================
+      const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      const gcd = (a, b) => (b === 0 ? Math.abs(a) : gcd(b, a % b));
+      const lcm = (a, b) => Math.abs(a * b) / gcd(a, b);
+      const round2 = (n) => Math.round(n * 100) / 100;
+      const fmtDec = (n) => String(round2(n)).replace('.', ',');
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatBold(str) {
+        return escapeHtml(str).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      }
+
+      function buildOptions(correctLabel, wrongCandidates) {
+        const seen = new Set([String(correctLabel)]);
+        const wrongs = [];
+        for (const cand of wrongCandidates) {
+          const s = String(cand);
+          if (s && !seen.has(s)) {
+            seen.add(s);
+            wrongs.push(s);
+          }
+          if (wrongs.length === 3) break;
+        }
+        // Respaldo seguro si faltara alguna opción
+        let guard = 1;
+        while (wrongs.length < 3) {
+          const fallback = String(Number(correctLabel) ? Number(correctLabel) + guard * 2 : `${correctLabel} (${guard})`);
+          if (!seen.has(fallback)) {
+            seen.add(fallback);
+            wrongs.push(fallback);
+          }
+          guard++;
+        }
+        const combined = shuffle([
+          { text: String(correctLabel), ok: true },
+          ...wrongs.map((w) => ({ text: w, ok: false }))
+        ]);
+        return {
+          opciones: combined.map((x) => x.text),
+          correcta: combined.findIndex((x) => x.ok)
+        };
+      }
+
+      function buildNumOptions(ans, candidates, suffix = '') {
+        const fmt = (v) => (suffix ? `${v} ${suffix}` : String(v));
+        const list = candidates
+          .filter((n) => Number.isFinite(n) && n > 0 && n !== ans)
+          .map((n) => fmt(n));
+        // Respaldos numéricos realistas
+        const backups = [ans + 1, ans + 2, ans + 3, Math.max(1, ans - 1), Math.max(1, ans - 2), ans + 4, ans + 5];
+        backups.forEach((b) => { if (b !== ans) list.push(fmt(b)); });
+        return buildOptions(fmt(ans), list);
+      }
+
+      function detectDefaultMode() {
+        const now = new Date();
+        const day = now.getDay(); // 0 dom, 6 sab
+        const hour = now.getHours();
+        const isWeekday = day >= 1 && day <= 5;
+        return (isWeekday && hour >= 20) ? 'SUAVE' : 'FUERTE';
+      }
+
+      function todayStrings() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return {
+          fecha: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
+          hora: `${pad(d.getHours())}:${pad(d.getMinutes())}`
+        };
+      }
+
+      // ============================================================
+      // 3. GENERADORES DINÁMICOS DE MATEMÁTICAS (CON PISTA VISUAL ?)
+      // ============================================================
+      const GALLINAS = ['Nube', 'Galleta', 'Canela', 'Pimienta'];
+      const CONEJOS = ['Pelusitas', 'Cruasán'];
+
+      function genMCM(nivel) {
+        const pares = {
+          1: [[4, 6], [3, 4], [4, 5], [6, 8], [3, 5], [6, 9], [4, 10], [5, 6]],
+          2: [[6, 10], [8, 12], [9, 12], [10, 15], [6, 14], [8, 10], [12, 15], [12, 16]],
+          3: [[12, 18], [15, 20], [14, 21], [8, 14], [12, 20], [18, 24], [9, 15], [10, 14]]
+        };
+        const [a, b] = pick(pares[nivel] || pares[1]);
+        const ans = lcm(a, b);
+
+        const escenas = [
+          `**Nube** visita el bebedero cada **${a} minutos** y **Galleta** cada **${b} minutos**. Si coinciden ahora, ¿en cuántos minutos volverán a coincidir?`,
+          `En el conservatorio suena una palmada cada **${a} tiempos** y un giro cada **${b} tiempos**. Si empiezan a la vez, ¿en qué tiempo coinciden de nuevo?`,
+          `El pato **Daisy** da un chapuzón cada **${a} minutos** y **Mochi** se asoma cada **${b} minutos**. ¿Dentro de cuántos minutos se cruzarán otra vez?`
+        ];
+
+        const { opciones, correcta } = buildNumOptions(ans, [a * b, a + b, ans * 2, ans + a, Math.max(2, gcd(a, b))]);
+
+        const hintHtml = `
+          <div class="hint-title">Pista visual · Múltiplos</div>
+          <div class="hint-row"><strong>De ${a}:</strong>
+            <span class="chip">${a}</span><span class="chip">${a * 2}</span><span class="chip">${a * 3}</span><span class="chip qmark">?</span><span class="chip qmark">?</span>
+          </div>
+          <div class="hint-row"><strong>De ${b}:</strong>
+            <span class="chip">${b}</span><span class="chip">${b * 2}</span><span class="chip qmark">?</span><span class="chip qmark">?</span>
+          </div>
+          <div style="margin-top:6px;">Busca el <strong>primer número</strong> que aparece en las dos filas.</div>
+        `;
+
+        return {
+          temaId: 'mcm', temaNombre: 'm.c.m.', tipo: 'MATES', nivel,
+          enunciado: pick(escenas),
+          opciones, correcta, hintHtml,
+          explicacion: `El primer múltiplo común de ${a} y ${b} es ${ans}.`
+        };
+      }
+
+      function genMCD(nivel) {
+        const pares = {
+          1: [[12, 18], [8, 12], [10, 15], [12, 16], [14, 21], [15, 20], [16, 24]],
+          2: [[18, 24], [20, 30], [24, 36], [18, 30], [24, 32], [21, 28], [27, 36]],
+          3: [[36, 48], [30, 45], [32, 48], [42, 56], [36, 60], [45, 60], [28, 42]]
+        };
+        const [a, b] = pick(pares[nivel] || pares[1]);
+        const ans = gcd(a, b);
+
+        const escenas = [
+          `Hay **${a} semillas de maíz** y **${b} pipas** para repartir en montones iguales lo más grandes posible, sin mezclar ni sobrar nada. ¿Cuántas piezas llevará cada montón?`,
+          `**Pelusitas** y **Cruasán** tienen **${a} hojas de lechuga** y **${b} trozos de zanahoria**. Quieren hacer bolsas iguales con el mayor número posible sin que sobre nada. ¿Cuántas piezas van en cada bolsa?`,
+          `Para danza hay **${a} cintas azules** y **${b} cintas blancas**. Se cortan en grupos iguales lo más grandes posible sin sobras. ¿De cuántas cintas es cada grupo?`
+        ];
+
+        const { opciones, correcta } = buildNumOptions(ans, [Math.max(2, Math.floor(ans / 2)), ans * 2, b - a, a, 2, 3]);
+
+        const hintHtml = `
+          <div class="hint-title">Pista visual · Divisores</div>
+          <div class="hint-row"><strong>Divisores de ${a}:</strong>
+            <span class="chip">1</span><span class="chip">2</span><span class="chip qmark">?</span><span class="chip qmark">?</span>
+          </div>
+          <div class="hint-row"><strong>Divisores de ${b}:</strong>
+            <span class="chip">1</span><span class="chip qmark">?</span><span class="chip qmark">?</span>
+          </div>
+          <div style="margin-top:6px;">Busca el número <strong>más grande</strong> que divide exacto a ${a} y a ${b} a la vez.</div>
+        `;
+
+        return {
+          temaId: 'mcd', temaNombre: 'm.c.d.', tipo: 'MATES', nivel,
+          enunciado: pick(escenas),
+          opciones, correcta, hintHtml,
+          explicacion: `${ans} es el divisor más grande que comparte ${a} (${a} ÷ ${ans} = ${a / ans}) y ${b} (${b} ÷ ${ans} = ${b / ans}).`
+        };
+      }
+
+      function genRepartoResto(nivel) {
+        const d = nivel === 1 ? randInt(3, 6) : nivel === 2 ? randInt(5, 9) : randInt(6, 12);
+        const q = nivel === 1 ? randInt(4, 9) : nivel === 2 ? randInt(6, 12) : randInt(8, 15);
+        const r = randInt(1, d - 1);
+        const total = d * q + r;
+        const variante = nivel === 1 ? pick(['qr', 'cajas']) : pick(['qr', 'cajas', 'faltan']);
+
+        let enunciado, ansText, wrongList, explicacion, hintExtra;
+
+        if (variante === 'qr') {
+          enunciado = `Se reparten **${total} granos** a partes iguales entre **${d} gallinas**. ¿Cuántos tocan a cada una y cuántos sobran?`;
+          ansText = `${q} y sobran ${r}`;
+          wrongList = [
+            `${q - 1} y sobran ${r + d}`,
+            `${q + 1} y sobran ${r}`,
+            `${q} y sobran ${Math.max(1, (r + 1) % d || 1)}`,
+            `${q + 1} y sobra 0`
+          ];
+          explicacion = `${d} × ${q} = ${d * q}. Hasta ${total} sobran ${r} (y ${r} es menor que ${d}).`;
+          hintExtra = `Recuerda: el resto siempre tiene que ser menor que <strong>${d}</strong>.`;
+        } else if (variante === 'cajas') {
+          enunciado = `Las gallinas pusieron **${total} huevos** esta semana. Si en cada caja caben **${d} huevos**, ¿cuántas cajas hacen falta para guardarlos todos sin dejar ninguno fuera?`;
+          ansText = `${q + 1} cajas`;
+          wrongList = [`${q} cajas`, `${q + 2} cajas`, `${Math.max(2, q - 1)} cajas`, `${r} cajas`];
+          explicacion = `Con ${q} cajas guardas ${d * q} huevos y sobran ${r}, así que necesitas 1 caja más: ${q + 1} cajas.`;
+          hintExtra = `Piensa: si quedan huevos sueltos en el resto, ¿necesitas una caja extra?`;
+        } else {
+          const faltan = d - r;
+          enunciado = `Hay **${total} zanahorias** para hacer bolsitas de **${d}** para **Pelusitas** y **Cruasán**. ¿Cuántas zanahorias faltan para completar una bolsita más?`;
+          ansText = `${faltan}`;
+          wrongList = [`${r}`, `${d}`, `${faltan + 1}`, `${Math.max(1, faltan - 1)}`];
+          explicacion = `Sobran ${r} zanahorias. Para llegar a ${d} faltan ${d} − ${r} = ${faltan}.`;
+          hintExtra = `Primero halla el resto (?) y luego mira cuánto falta desde ese resto hasta <strong>${d}</strong>.`;
+        }
+
+        const { opciones, correcta } = buildOptions(ansText, wrongList);
+        const hintHtml = `
+          <div class="hint-title">Pista visual · Reparto</div>
+          <div class="hint-row">
+            <span class="chip">${d} × ?</span><span>= cerca de</span><span class="chip">${total}</span>
+          </div>
+          <div class="hint-row">
+            <span class="chip">${total} − ?</span><span>= resto</span><span class="chip qmark">?</span>
+          </div>
+          <div style="margin-top:6px;">${hintExtra}</div>
+        `;
+
+        return {
+          temaId: 'reparto_resto', temaNombre: 'Reparto con resto', tipo: 'MATES', nivel,
+          enunciado, opciones, correcta, hintHtml, explicacion
+        };
+      }
+
+      function genFracciones(nivel) {
+        const opcionesBase = {
+          1: [[1, 2], [1, 3], [1, 4], [2, 3], [3, 4], [1, 5]],
+          2: [[2, 5], [3, 5], [3, 4], [5, 6], [3, 8], [2, 3]],
+          3: [[3, 5], [5, 8], [4, 7], [5, 6], [7, 10], [3, 4]]
+        };
+        const [num, den] = pick(opcionesBase[nivel] || opcionesBase[1]);
+        const mult = nivel === 1 ? randInt(3, 6) : nivel === 2 ? randInt(4, 9) : randInt(5, 11);
+        const total = den * mult;
+        const parte = num * mult;
+        const queda = total - parte;
+        const pideQueda = nivel >= 2 && Math.random() < 0.45 && num < den - 0;
+
+        const ans = pideQueda ? queda : parte;
+        let enunciado, explicacion;
+
+        if (pideQueda) {
+          enunciado = `**Pelusitas** y **Cruasán** tenían **${total} hojas frescas** y ya se han comido **${num}/${den}**. ¿Cuántas hojas les quedan todavía?`;
+          explicacion = `Cada parte vale ${total} ÷ ${den} = ${mult}. Se comen ${num} partes (${parte}), así que quedan ${total} − ${parte} = ${queda}.`;
+        } else {
+          const esc = pick([
+            `En el corral hay **${total} granos** y **${pick(GALLINAS)}** se come **${num}/${den}** del total. ¿Cuántos granos ha comido?`,
+            `Una clase de danza dura **${total} minutos**. Si dedican **${num}/${den}** a la coreografía, ¿cuántos minutos son?`
+          ]);
+          enunciado = esc;
+          explicacion = `Divide ${total} entre ${den} partes iguales (${mult} cada una) y coge ${num}: ${mult} × ${num} = ${parte}.`;
+        }
+
+        const { opciones, correcta } = buildNumOptions(ans, [
+          pideQueda ? parte : queda,
+          mult,
+          total - mult,
+          Math.max(1, ans + mult),
+          Math.max(1, ans - mult)
+        ]);
+
+        let cells = '';
+        for (let i = 0; i < den; i++) {
+          const filled = i < num ? 'filled' : '';
+          cells += `<div class="frac-cell ${filled}">?</div>`;
+        }
+
+        const hintHtml = `
+          <div class="hint-title">Pista visual · Barra de fracción (${num}/${den} de ${total})</div>
+          <div class="frac-bar">${cells}</div>
+          <div class="hint-row">
+            <span>Cada casilla:</span><span class="chip">${total} ÷ ${den}</span><span>=</span><span class="chip qmark">?</span>
+          </div>
+          <div style="margin-top:4px;">${pideQueda ? 'Fíjate en las casillas que quedan <strong>sin pintar</strong>.' : `Cuenta las <strong>${num}</strong> casillas pintadas.`}</div>
+        `;
+
+        return {
+          temaId: 'fracciones', temaNombre: 'Fracciones', tipo: 'MATES', nivel,
+          enunciado, opciones, correcta, hintHtml, explicacion
+        };
+      }
+
+      function genDecimales(nivel) {
+        let enunciado, ans, distractors, hintHtml, explicacion;
+
+        if (nivel === 1) {
+          const a = randInt(1, 5) + randInt(1, 8) / 10;
+          const b = randInt(1, 4) + randInt(1, 8) / 10;
+          const suma = Math.random() < 0.6;
+          if (suma) {
+            ans = round2(a + b);
+            enunciado = `Hoy tocó trotar sin reloj: **${fmtDec(a)} km** a la ida y **${fmtDec(b)} km** a la vuelta. ¿Cuántos kilómetros son en total?`;
+            distractors = [round2(ans + 0.1), round2(ans - 0.1), round2(ans + 1), round2(Math.abs(a - b))];
+            hintHtml = `
+              <div class="hint-title">Pista visual · Separa enteros y décimas</div>
+              <div class="hint-row"><span>Enteros:</span><span class="chip">${Math.floor(a)} + ${Math.floor(b)} = ?</span></div>
+              <div class="hint-row"><span>Décimas:</span><span class="chip">0,${Math.round((a % 1) * 10)} + 0,${Math.round((b % 1) * 10)} = ?</span></div>
+            `;
+            explicacion = `${fmtDec(a)} + ${fmtDec(b)} = ${fmtDec(ans)} km.`;
+          } else {
+            const mayor = Math.max(a, b) + 1;
+            const menor = Math.min(a, b);
+            ans = round2(mayor - menor);
+            enunciado = `El saco de pienso de **Nube** y sus hermanas pesaba **${fmtDec(mayor)} kg**. Esta semana gastaron **${fmtDec(menor)} kg**. ¿Cuánto queda?`;
+            distractors = [round2(ans + 0.2), round2(ans + 1), round2(Math.max(0.1, ans - 0.2)), round2(mayor + menor)];
+            hintHtml = `
+              <div class="hint-title">Pista visual · Resta por partes</div>
+              <div class="hint-row"><span class="chip">${fmtDec(mayor)} − ${Math.floor(menor)} = ?</span></div>
+              <div class="hint-row"><span>Luego quita las décimas:</span><span class="chip qmark">?</span></div>
+            `;
+            explicacion = `${fmtDec(mayor)} − ${fmtDec(menor)} = ${fmtDec(ans)} kg.`;
+          }
+        } else if (nivel === 2) {
+          const a = round2(randInt(2, 6) + randInt(6, 9) / 10);
+          const b = round2(randInt(1, 3) + randInt(4, 8) / 10);
+          ans = round2(a + b);
+          enunciado = `El pato **Daisy** tiene **${fmtDec(a)} litros** en una bañera y le añaden **${fmtDec(b)} litros** más. ¿Cuántos litros hay ahora?`;
+          distractors = [round2(ans - 1), round2(ans + 0.2), round2(ans - 0.1), round2(ans + 1)];
+          hintHtml = `
+            <div class="hint-title">Pista visual · Completa el entero</div>
+            <div class="hint-row"><span>¿Cuánto falta a ${fmtDec(a)} para llegar a ${Math.ceil(a)}?</span><span class="chip qmark">0,?</span></div>
+            <div class="hint-row"><span>Luego suma el resto de ${fmtDec(b)}</span><span class="chip qmark">?</span></div>
+          `;
+          explicacion = `${fmtDec(a)} + ${fmtDec(b)} = ${fmtDec(ans)} litros.`;
+        } else {
+          const unidad = pick([1.25, 1.5, 1.75, 2.25, 2.5, 1.4, 1.6]);
+          const veces = randInt(3, 5);
+          ans = round2(unidad * veces);
+          enunciado = `Para el vestuario del conservatorio se necesitan **${veces} cintas** de **${fmtDec(unidad)} metros** cada una. ¿Cuántos metros son en total?`;
+          distractors = [round2(ans + 0.5), round2(ans - 0.5), round2(ans + 1), round2(unidad + veces)];
+          hintHtml = `
+            <div class="hint-title">Pista visual · Parte entera + parte decimal</div>
+            <div class="hint-row"><span class="chip">${Math.floor(unidad)} × ${veces} = ?</span><span>+</span><span class="chip">0,${Math.round((unidad % 1) * 100)} × ${veces} = ?</span></div>
+          `;
+          explicacion = `${veces} × ${fmtDec(unidad)} = ${fmtDec(ans)} metros.`;
+        }
+
+        const { opciones, correcta } = buildOptions(
+          fmtDec(ans),
+          distractors.filter((x) => x > 0 && x !== ans).map(fmtDec)
+        );
+
+        return {
+          temaId: 'decimales', temaNombre: 'Decimales', tipo: 'MATES', nivel,
+          enunciado, opciones, correcta, hintHtml, explicacion
+        };
+      }
+
+      function genUnidades(nivel) {
+        const tipo = pick(['long', 'masa', 'tiempo']);
+        let enunciado, ansText, wrongList, hintHtml, explicacion;
+
+        if (tipo === 'long') {
+          if (nivel === 1) {
+            const km = pick([1.5, 2.5, 3.5, 2, 3, 4.5]);
+            const m = Math.round(km * 1000);
+            enunciado = `En una vuelta suave de running se recorren **${fmtDec(km)} km**. ¿Cuántos **metros** son?`;
+            ansText = `${m} m`;
+            wrongList = [`${m / 10} m`, `${m * 10} m`, `${Math.round(km * 100)} m`, `${m + 500} m`];
+            hintHtml = `<div class="hint-title">Pista visual · Escalera</div><div class="hint-row"><span class="chip">1 km = 1000 m</span><span>→</span><span class="chip">${fmtDec(km)} × 1000 = ?</span></div>`;
+            explicacion = `Como 1 km son 1000 m, ${fmtDec(km)} × 1000 = ${m} m.`;
+          } else {
+            const km = pick([1.25, 2.4, 3.05, 1.8, 2.75]);
+            const m = Math.round(km * 1000);
+            enunciado = `El recorrido del parque mide **${m} metros**. ¿Cómo se escribe en **kilómetros**?`;
+            ansText = `${fmtDec(km)} km`;
+            wrongList = [`${fmtDec(km * 10)} km`, `${fmtDec(km / 10)} km`, `${fmtDec(round2(km + 0.5))} km`, `${m} km`];
+            hintHtml = `<div class="hint-title">Pista visual · De metros a km</div><div class="hint-row"><span class="chip">${m} ÷ 1000</span><span>= mueve la coma 3 sitios ←</span><span class="chip qmark">?</span></div>`;
+            explicacion = `${m} m ÷ 1000 = ${fmtDec(km)} km.`;
+          }
+        } else if (tipo === 'masa') {
+          const kg = nivel === 1 ? pick([1.5, 2.5, 3, 0.5]) : pick([1.25, 2.4, 0.75, 3.2]);
+          const g = Math.round(kg * 1000);
+          enunciado = `Una bolsa de comida para **Canela** y **Pimienta** pesa **${fmtDec(kg)} kg**. ¿Cuántos **gramos** son?`;
+          ansText = `${g} g`;
+          wrongList = [`${g / 10} g`, `${g * 10} g`, `${g + 250} g`, `${Math.max(50, g - 500)} g`];
+          hintHtml = `<div class="hint-title">Pista visual · Masa</div><div class="hint-row"><span class="chip">1 kg = 1000 g</span><span>→</span><span class="chip">${fmtDec(kg)} × 1000 = ?</span></div>`;
+          explicacion = `1 kg equivale a 1000 g, así que ${fmtDec(kg)} kg = ${g} g.`;
+        } else {
+          const h = nivel === 1 ? randInt(1, 2) : randInt(2, 3);
+          const mins = pick([10, 15, 20, 25, 30, 40, 45]);
+          const total = h * 60 + mins;
+          if (Math.random() < 0.5) {
+            enunciado = `El ensayo en el conservatorio dura **${h} h y ${mins} min**. ¿Cuántos **minutos** son en total?`;
+            ansText = `${total} min`;
+            wrongList = [`${h * 100 + mins} min`, `${total + 10} min`, `${total - 10} min`, `${h * 60} min`];
+            hintHtml = `<div class="hint-title">Pista visual · Tiempo</div><div class="hint-row"><span class="chip">${h} × 60 = ?</span><span>+</span><span class="chip">${mins}</span><span>=</span><span class="chip qmark">?</span></div>`;
+            explicacion = `${h} horas son ${h * 60} minutos; más ${mins} son ${total} minutos.`;
+          } else {
+            enunciado = `Entre calentamiento y baile han pasado **${total} minutos**. ¿Cuánto es en **horas y minutos**?`;
+            ansText = `${h} h ${mins} min`;
+            wrongList = [`${h} h ${Math.max(5, mins - 10)} min`, `${h + 1} h ${mins} min`, `${Math.max(1, h - 1)} h ${mins + 20} min`, `${h} h ${mins + 10} min`];
+            hintHtml = `<div class="hint-title">Pista visual · Grupos de 60</div><div class="hint-row"><span class="chip">60, 120, 180...</span><span>¿Cuántos bloques de 60 caben en ${total}?</span><span class="chip qmark">?</span></div>`;
+            explicacion = `${h} × 60 = ${h * 60} min, y sobran ${mins} min: ${h} h ${mins} min.`;
+          }
+        }
+
+        const { opciones, correcta } = buildOptions(ansText, wrongList);
+        return {
+          temaId: 'unidades', temaNombre: 'Unidades', tipo: 'MATES', nivel,
+          enunciado, opciones, correcta, hintHtml, explicacion
+        };
+      }
+
+      function genCalculoMental(nivel) {
+        const esSuma = Math.random() < 0.6;
+        let a, b, ans, enunciado, hintHtml, explicacion;
+
+        if (esSuma) {
+          const base = nivel === 1 ? randInt(2, 5) * 10 : nivel === 2 ? randInt(5, 8) * 10 : randInt(12, 24) * 10;
+          const falta = pick([1, 2, 3]);
+          a = base - falta; // ej. 58, 79, 198
+          b = nivel === 1 ? randInt(12, 24) : nivel === 2 ? randInt(15, 38) : randInt(25, 65);
+          ans = a + b;
+          enunciado = `Cálculo rápido en la cabeza: **${a} + ${b}**. Usa el truco de completar la decena.`;
+          hintHtml = `
+            <div class="hint-title">Pista visual · Completar decena</div>
+            <div class="hint-row"><span class="chip">${a} + ${falta} = ${base}</span></div>
+            <div class="hint-row"><span>A ${b} le quitaste ${falta}, así que suma:</span><span class="chip">${base} + ?</span></div>
+          `;
+          explicacion = `Pasa ${falta} de ${b} al ${a}: queda ${base} + ${b - falta} = ${ans}.`;
+        } else {
+          const base = nivel === 1 ? randInt(4, 7) * 10 : nivel === 2 ? randInt(7, 10) * 10 : randInt(14, 26) * 10;
+          const extra = randInt(1, 6);
+          a = base + extra;
+          const decB = nivel === 1 ? randInt(2, 3) * 10 : nivel === 2 ? randInt(3, 5) * 10 : randInt(4, 8) * 10;
+          b = decB - pick([1, 2]); // ej. 19, 28, 49
+          if (b >= a) b = decB - 20 - 1;
+          ans = a - b;
+          const redondo = Math.ceil(b / 10) * 10;
+          const ajuste = redondo - b;
+          enunciado = `Cálculo mental sin lápiz: **${a} − ${b}**.`;
+          hintHtml = `
+            <div class="hint-title">Pista visual · Redondea y ajusta</div>
+            <div class="hint-row"><span class="chip">${a} − ${redondo} = ?</span></div>
+            <div class="hint-row"><span>Como quitaste ${ajuste} de más, ahora súmalo:</span><span class="chip qmark">? + ${ajuste}</span></div>
+          `;
+          explicacion = `${a} − ${redondo} = ${a - redondo}. Como quitamos ${ajuste} de más, sumamos ${ajuste}: ${ans}.`;
+        }
+
+        const { opciones, correcta } = buildNumOptions(ans, [ans + 10, ans - 10, ans + 2, ans - 2, ans + 1, ans - 1]);
+        return {
+          temaId: 'calculo_mental', temaNombre: 'Cálculo mental', tipo: 'MATES', nivel,
+          enunciado, opciones, correcta, hintHtml, explicacion
+        };
+      }
+
+      function genTablasInversas(nivel) {
+        const a = nivel === 1 ? randInt(3, 7) : nivel === 2 ? randInt(6, 9) : randInt(6, 12);
+        const b = nivel === 1 ? randInt(4, 8) : nivel === 2 ? randInt(6, 9) : randInt(4, 9);
+        const mult10 = nivel === 3 && Math.random() < 0.5 ? 10 : 1;
+        const prod = a * b * mult10;
+        const ans = b * mult10;
+
+        const formato = Math.random() < 0.5 ? 'div' : 'hueco';
+        const enunciado = formato === 'div'
+          ? `¿Cuánto es **${prod} ÷ ${a}**? Piensa en la tabla al revés.`
+          : `¿Qué número falta aquí? **${a} × ? = ${prod}**`;
+
+        const { opciones, correcta } = buildNumOptions(ans, [
+          ans + mult10,
+          Math.max(1, ans - mult10),
+          ans + 2 * mult10,
+          a * mult10
+        ]);
+
+        const ancla = 5 * mult10;
+        const hintHtml = `
+          <div class="hint-title">Pista visual · Tabla inversa</div>
+          <div class="hint-row"><span>Referencia rápida:</span><span class="chip">${a} × ${ancla} = ${a * ancla}</span></div>
+          <div class="hint-row"><span>¿Sube o baja para llegar a ${prod}?</span><span class="chip">${a} × ? = ${prod}</span></div>
+        `;
+
+        return {
+          temaId: 'tablas_inversas', temaNombre: 'Tablas inversas', tipo: 'MATES', nivel,
+          enunciado, opciones, correcta, hintHtml,
+          explicacion: `Porque ${a} × ${ans} = ${prod}.`
+        };
+      }
+
+      function genCazaIntruso(nivel) {
+        const plantillas = [
+          // 1. Resto mayor que divisor (Rojo)
+          () => {
+            const d = randInt(4, 7);
+            const q = randInt(4, 8);
+            const rMal = d + randInt(1, 2);
+            const total = d * q + rMal;
+            const { opciones, correcta } = buildOptions(
+              `Rojo: el resto (${rMal}) es mayor que el divisor (${d})`,
+              [
+                `Verde: ${d} × ${q} + ${rMal} = ${total}, está perfecto`,
+                `Rojo: ${d} × ${q} está mal multiplicado`,
+                `Rojo: no se puede dividir ${total} entre ${d}`
+              ]
+            );
+            return {
+              enunciado: `**Mochi** reparte **${total} granos** entre **${d} gallinas** y dice: «Toca a **${q}** y sobran **${rMal}**». ¿Luz verde o rojo?`,
+              opciones, correcta,
+              hintHtml: `<div class="hint-title">Semáforo de Mochi</div><div class="hint-row"><span>Si sobran <strong>${rMal}</strong> granos y hay <strong>${d}</strong> gallinas, ¿puedes dar 1 grano más a cada una?</span><span class="chip qmark">?</span></div>`,
+              explicacion: `El resto nunca puede ser igual ni mayor que el divisor (${d}). Toca a ${q + 1} y sobran ${rMal - d}.`
+            };
+          },
+          // 2. m.c.m. no mínimo (Rojo)
+          () => {
+            const [a, b] = pick([[4, 6], [6, 8], [6, 9], [8, 12], [6, 10]]);
+            const minimo = lcm(a, b);
+            const mal = a * b;
+            const { opciones, correcta } = buildOptions(
+              `Rojo: ${mal} es común, pero hay un múltiplo común más pequeño`,
+              [
+                `Verde: el m.c.m. siempre se calcula haciendo ${a} × ${b}`,
+                `Rojo: ${mal} no es múltiplo de ${a}`,
+                `Rojo: el m.c.m. tiene que ser menor que ${b}`
+              ]
+            );
+            return {
+              enunciado: `**Mochi** busca el **m.c.m. de ${a} y ${b}**, multiplica ${a} × ${b} y dice: «Es **${mal}**». ¿Luz verde o rojo?`,
+              opciones, correcta,
+              hintHtml: `<div class="hint-title">Semáforo de Mochi</div><div class="hint-row"><span>Mira los primeros múltiplos de ${b}:</span><span class="chip">${b}</span><span class="chip">${b * 2}</span><span class="chip qmark">?</span></div><div style="margin-top:4px;">¿Alguno antes de ${mal} está también en la tabla del ${a}?</div>`,
+              explicacion: `${mal} es múltiplo común, pero no es el mínimo: antes coinciden en ${minimo}.`
+            };
+          },
+          // 3. Resta con error típico al revés (Rojo)
+          () => {
+            const a = pick([52, 63, 74, 81, 62]);
+            const b = pick([18, 27, 29, 36, 19]);
+            const real = a - b;
+            const dec = Math.floor(a / 10) - Math.floor(b / 10);
+            const uniMal = Math.abs((a % 10) - (b % 10));
+            const mal = dec * 10 + uniMal;
+            const { opciones, correcta } = buildOptions(
+              `Rojo: restó las unidades al revés sin llevarse una decena`,
+              [
+                `Verde: ${a} − ${b} son exactamente ${mal}`,
+                `Rojo: en realidad da ${real + 10}`,
+                `Rojo: debería sumar ${a} + ${b}`
+              ]
+            );
+            return {
+              enunciado: `**Mochi** calcula **${a} − ${b}** y apunta **${mal}**. ¿Luz verde o rojo?`,
+              opciones, correcta,
+              hintHtml: `<div class="hint-title">Semáforo de Mochi</div><div class="hint-row"><span>Haz la prueba sumando:</span><span class="chip">${mal} + ${b} = ?</span><span>¿Llega a ${a}?</span></div>`,
+              explicacion: `${mal} + ${b} = ${mal + b}, se pasa. Al restar bien, ${a} − ${b} = ${real}.`
+            };
+          },
+          // 4. Unidades con error de ceros (Rojo)
+          () => {
+            const km = pick([1.5, 2.5, 3.5]);
+            const mal = Math.round(km * 100);
+            const { opciones, correcta } = buildOptions(
+              `Rojo: faltó un cero, 1 km son 1000 metros`,
+              [
+                `Verde: ${fmtDec(km)} km son ${mal} metros`,
+                `Rojo: deberían ser ${Math.round(km * 10)} metros`,
+                `Rojo: los kilómetros son más pequeños que los metros`
+              ]
+            );
+            return {
+              enunciado: `**Mochi** dice que correr **${fmtDec(km)} km** equivale a **${mal} metros**. ¿Luz verde o rojo?`,
+              opciones, correcta,
+              hintHtml: `<div class="hint-title">Semáforo de Mochi</div><div class="hint-row"><span class="chip">1 km = 1000 m</span><span>¿Puede ${fmtDec(km)} km ser menos de 1000 m?</span><span class="chip qmark">?</span></div>`,
+              explicacion: `1 km son 1000 m, así que ${fmtDec(km)} km son ${Math.round(km * 1000)} m.`
+            };
+          },
+          // 5. Acierto real de Mochi (Verde — evita clicar Rojo por inercia)
+          () => {
+            const d = pick([4, 5, 6]);
+            const q = randInt(5, 8);
+            const r = randInt(1, d - 1);
+            const total = d * q + r;
+            const { opciones, correcta } = buildOptions(
+              `Verde: ${d} × ${q} + ${r} = ${total} y el resto es menor que ${d}`,
+              [
+                `Rojo: el resto (${r}) es demasiado grande`,
+                `Rojo: deberían tocar a ${q + 1}`,
+                `Rojo: ${d} × ${q} no da ${d * q}`
+              ]
+            );
+            return {
+              enunciado: `Esta vez **Mochi** se concentra: reparte **${total} galletas** entre **${d} platos** y dice «**${q}** en cada plato y sobran **${r}**». ¿Luz verde o rojo?`,
+              opciones, correcta,
+              hintHtml: `<div class="hint-title">Semáforo de Mochi</div><div class="hint-row"><span>1) Comprueba:</span><span class="chip">${d} × ${q} + ${r} = ?</span></div><div class="hint-row"><span>2) ¿El resto (${r}) es menor que ${d}?</span><span class="chip qmark">?</span></div>`,
+              explicacion: `¡Luz verde! Esta vez Mochi acertó: ${d} × ${q} + ${r} = ${total} y ${r} < ${d}.`
+            };
+          }
+        ];
+
+        const q = pick(plantillas)();
+        return Object.assign({ temaId: 'caza_intruso', temaNombre: 'Semáforo de Mochi', tipo: 'INTRUSO', nivel }, q);
+      }
+
+      const GENERADORES = {
+        mcm: genMCM,
+        mcd: genMCD,
+        reparto_resto: genRepartoResto,
+        fracciones: genFracciones,
+        decimales: genDecimales,
+        unidades: genUnidades,
+        calculo_mental: genCalculoMental,
+        tablas_inversas: genTablasInversas,
+        caza_intruso: genCazaIntruso
+      };
+
+      // ============================================================
+      // 4. COMPOSICIÓN DE SESIÓN (HÍBRIDO JS + GOOGLE SHEETS)
+      // ============================================================
+      function getTemarioActivo(mode) {
+        const fuente = (sheetCache.temario && sheetCache.temario.length) ? sheetCache.temario : DEFAULT_TEMARIO;
+        const filtrados = fuente.filter((t) => GENERADORES[t.id] && (t.modo === 'AMBOS' || t.modo === mode));
+        return filtrados.length ? filtrados : DEFAULT_TEMARIO.filter((t) => t.modo === 'AMBOS' || t.modo === mode);
+      }
+
+      function pickWeightedTopic(temario, lastTopicId) {
+        const reviewMap = loadJSON(KEYS.REVIEW, {});
+        const pool = [];
+        temario.forEach((t) => {
+          if (t.id === 'caza_intruso') return; // se inserta en su cupo dedicado
+          const bonus = reviewMap[t.id] ? 2 : 0;
+          const weight = Math.max(1, (t.peso || 2) + bonus);
+          for (let i = 0; i < weight; i++) pool.push(t);
+        });
+        const cleanPool = pool.filter((t) => t.id !== lastTopicId);
+        return pick(cleanPool.length ? cleanPool : (pool.length ? pool : temario));
+      }
+
+      function wrapSheetItem(item) {
+        // Reordenamos las opciones manteniendo el índice de correcta
+        const pairs = item.opciones.map((text, idx) => ({ text, ok: idx === item.correcta }));
+        const mixed = shuffle(pairs);
+        const isOrto = item.tipo === 'ORTOGRAFIA';
+        const hintHtml = item.pista
+          ? `<div class="hint-title">Pista</div><div>${formatBold(item.pista)}</div>`
+          : `<div class="hint-title">Pista</div><div>Lee despacio las palabras en negrita y descarta las opciones imposibles.</div>`;
+        return {
+          id: item.id,
+          temaId: isOrto ? 'ortografia' : (item.tipo === 'INTRUSO' ? 'caza_intruso' : 'reto_sheet'),
+          temaNombre: isOrto ? 'Ortografía puente' : (item.tipo === 'INTRUSO' ? 'Semáforo de Mochi' : 'Reto especial'),
+          tipo: item.tipo,
+          nivel: item.nivel || 1,
+          enunciado: item.enunciado,
+          opciones: mixed.map((x) => x.text),
+          correcta: mixed.findIndex((x) => x.ok),
+          hintHtml,
+          explicacion: item.explicacion || '¡Bien visto!'
+        };
+      }
+
+      function pickOrtografiaItems(count) {
+        const seen = new Set(loadJSON(KEYS.SEEN_ORTO, []));
+        const sheetOrto = Array.isArray(sheetCache.ortografia) ? sheetCache.ortografia : [];
+        const all = [...sheetOrto, ...FALLBACK_ORTO];
+        let fresh = all.filter((x) => !seen.has(x.id));
+        if (fresh.length < count) {
+          saveJSON(KEYS.SEEN_ORTO, []);
+          fresh = all.slice();
+        }
+        // Prioriza siempre los del Sheet que no hayan salido aún
+        const sheetFresh = shuffle(fresh.filter((x) => String(x.id).startsWith('sheet_')));
+        const fbFresh = shuffle(fresh.filter((x) => !String(x.id).startsWith('sheet_')));
+        const chosen = [...sheetFresh, ...fbFresh].slice(0, count);
+        const nextSeen = [...seen, ...chosen.map((c) => c.id)].slice(-30);
+        saveJSON(KEYS.SEEN_ORTO, nextSeen);
+        return chosen.map(wrapSheetItem);
+      }
+
+      function startSession(mode) {
+        const totalRetos = mode === 'FUERTE' ? 10 : 7;
+        const temario = getTemarioActivo(mode);
+        const ortoSlots = mode === 'FUERTE' ? [2, 6] : [2, 5]; // 2 turnos puente intercalados
+        const intrusoSlots = mode === 'FUERTE' ? [4, 8] : [4]; // 1-2 semáforos de Mochi
+
+        const ortoQueue = pickOrtografiaItems(ortoSlots.length);
+        const customPool = shuffle(
+          (sheetCache.retosPersonalizados || []).filter((r) => r.tipo !== 'ORTOGRAFIA')
+        );
+
+        const plan = [];
+        for (let i = 0; i < totalRetos; i++) {
+          if (ortoSlots.includes(i) && ortoQueue.length) {
+            plan.push({ kind: 'FIXED', item: ortoQueue.shift() });
+          } else if (intrusoSlots.includes(i)) {
+            const customIntrusoIdx = customPool.findIndex((c) => c.tipo === 'INTRUSO');
+            if (customIntrusoIdx >= 0) {
+              plan.push({ kind: 'FIXED', item: wrapSheetItem(customPool.splice(customIntrusoIdx, 1)[0]) });
+            } else {
+              plan.push({ kind: 'TOPIC', temaId: 'caza_intruso' });
+            }
+          } else if (i === 1 && customPool.length) {
+            plan.push({ kind: 'FIXED', item: wrapSheetItem(customPool.shift()) });
+          } else {
+            plan.push({ kind: 'AUTO' });
+          }
+        }
+
+        const startPeldano = temario.length
+          ? Math.min(3, Math.max(1, Math.round(temario.reduce((s, t) => s + (t.nivelInicial || 1), 0) / temario.length)))
+          : 1;
+
+        session = {
+          mode,
+          plan,
+          temario,
+          idx: 0,
+          peldano: startPeldano,
+          peldanoMax: startPeldano,
+          rachaSinPista: 0,
+          lastTopicId: '',
+          currentQ: null,
+          hintUsed: false,
+          hadError: false,
+          resolved: false,
+          sinPista: 0,
+          conPista: 0,
+          errores: 0,
+          temasDuda: new Set(),
+          despistes: new Set(),
+          ortoPendiente: new Set()
+        };
+
+        showScreen('screen-session');
+        renderNextQuestion();
+      }
+
+      function renderNextQuestion() {
+        if (!session) return;
+        if (session.idx >= session.plan.length) {
+          finishSession();
+          return;
+        }
+
+        const slot = session.plan[session.idx];
+        let q;
+        if (slot.kind === 'FIXED') {
+          q = slot.item;
+        } else if (slot.kind === 'TOPIC') {
+          q = GENERADORES[slot.temaId](session.peldano);
+        } else {
+          const chosen = pickWeightedTopic(session.temario, session.lastTopicId);
+          session.lastTopicId = chosen.id;
+          q = GENERADORES[chosen.id](session.peldano);
+        }
+
+        session.currentQ = q;
+        session.hintUsed = false;
+        session.hadError = false;
+        session.resolved = false;
+
+        // Progreso y peldaño
+        const total = session.plan.length;
+        document.getElementById('progress-fill').style.width = `${Math.round(((session.idx + 1) / total) * 100)}%`;
+        document.getElementById('progress-text').textContent = `${session.idx + 1} / ${total}`;
+        for (let i = 1; i <= 3; i++) {
+          document.getElementById(`p-dot-${i}`).classList.toggle('on', i <= session.peldano);
+        }
+
+        // Etiqueta
+        const pill = document.getElementById('q-pill');
+        pill.className = 'pill' + (q.tipo === 'ORTOGRAFIA' ? ' orto' : q.tipo === 'INTRUSO' ? ' intruso' : '');
+        pill.textContent = q.temaNombre || 'Reto';
+
+        // Enunciado y pista limpia (oculta al arrancar)
+        document.getElementById('q-text').innerHTML = formatBold(q.enunciado);
+        const hintBox = document.getElementById('hint-box');
+        hintBox.innerHTML = q.hintHtml;
+        hintBox.classList.remove('open');
+        const btnHint = document.getElementById('btn-hint');
+        btnHint.style.display = 'inline-block';
+        btnHint.textContent = 'Ver pista visual';
+
+        // Opciones
+        const list = document.getElementById('options-list');
+        list.innerHTML = '';
+        const letters = ['A', 'B', 'C', 'D'];
+        q.opciones.forEach((optText, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'opt-btn';
+          btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${escapeHtml(optText)}</span>`;
+          btn.addEventListener('click', () => handleAnswer(i, btn));
+          list.appendChild(btn);
+        });
+
+        // Reset feedback y botón siguiente
+        const fb = document.getElementById('feedback-box');
+        fb.className = 'feedback';
+        document.getElementById('next-wrap').classList.remove('show');
+
+        if (cfg.autoSpeak) {
+          speakQuestion(q.enunciado);
+        }
+      }
+
+      function openHint() {
+        if (!session) return;
+        session.hintUsed = true;
+        document.getElementById('hint-box').classList.add('open');
+        document.getElementById('btn-hint').style.display = 'none';
+      }
+
+      function handleAnswer(index, btn) {
+        if (!session || session.resolved) return;
+        const q = session.currentQ;
+        const fb = document.getElementById('feedback-box');
+        const fbTitle = document.getElementById('feedback-title');
+        const fbBody = document.getElementById('feedback-body');
+
+        if (index === q.correcta) {
+          session.resolved = true;
+          btn.classList.add('correct');
+          Array.from(document.querySelectorAll('#options-list .opt-btn')).forEach((b) => (b.disabled = true));
+
+          if (!session.hadError) {
+            if (session.hintUsed) {
+              session.conPista++;
+              session.rachaSinPista = 0;
+            } else {
+              session.sinPista++;
+              if (q.tipo !== 'ORTOGRAFIA') {
+                session.rachaSinPista++;
+                if (session.rachaSinPista >= 2 && session.peldano < 3) {
+                  session.peldano++;
+                  session.peldanoMax = Math.max(session.peldanoMax, session.peldano);
+                  session.rachaSinPista = 0;
+                }
+              }
+            }
+            // Limpiar de repaso espaciado si lo resolvió sin fallo
+            const rev = loadJSON(KEYS.REVIEW, {});
+            if (rev[q.temaId]) {
+              delete rev[q.temaId];
+              saveJSON(KEYS.REVIEW, rev);
+            }
+          }
+
+          fb.className = 'feedback show ok';
+          fbTitle.textContent = session.hadError ? '¡Ahora sí!' : pick(['¡Bien visto!', '¡Clavado!', '¡Buen ojo!', '¡Eso es!']);
+          fbBody.textContent = q.explicacion;
+          document.getElementById('next-wrap').classList.add('show');
+          document.getElementById('btn-next').textContent = (session.idx === session.plan.length - 1) ? 'Terminar sesión' : 'Siguiente';
+        } else {
+          btn.classList.add('retry');
+          btn.disabled = true;
+
+          if (!session.hadError) {
+            session.hadError = true;
+            session.errores++;
+            session.rachaSinPista = 0;
+
+            if (q.tipo === 'ORTOGRAFIA') {
+              session.ortoPendiente.add(q.opciones[q.correcta]);
+            } else {
+              if (session.peldano > 1) session.peldano--;
+              if (q.temaId === 'caza_intruso' || q.temaId === 'calculo_mental') {
+                session.despistes.add(q.temaNombre);
+              } else {
+                session.temasDuda.add(q.temaNombre);
+              }
+              const rev = loadJSON(KEYS.REVIEW, {});
+              rev[q.temaId] = Date.now();
+              saveJSON(KEYS.REVIEW, rev);
+            }
+          }
+
+          // Despliega la pista automáticamente tras el primer fallo
+          openHint();
+
+          fb.className = 'feedback show warn';
+          fbTitle.textContent = 'Casi — echa un vistazo a la pista';
+          fbBody.textContent = 'Tómate un segundo con el esquema de arriba y prueba otra opción.';
+        }
+      }
+
+      async function finishSession() {
+        stopSpeech();
+        const { fecha, hora } = todayStrings();
+        const record = {
+          fecha,
+          hora,
+          modo: session.mode,
+          retos: session.plan.length,
+          sinPista: session.sinPista,
+          conPista: session.conPista,
+          errores: session.errores,
+          peldanoMax: session.peldanoMax,
+          temasDuda: Array.from(session.temasDuda).join(', '),
+          despistes: Array.from(session.despistes).join(', '),
+          ortografiaPendiente: Array.from(session.ortoPendiente).join(', '),
+          notas: ''
+        };
+
+        // Guardar en historial local
+        const hist = loadJSON(KEYS.HISTORY, []);
+        hist.unshift(record);
+        saveJSON(KEYS.HISTORY, hist.slice(0, 25));
+
+        // Mostrar cierre calmado para Olivia
+        document.getElementById('stat-total').textContent = record.retos;
+        document.getElementById('stat-clean').textContent = record.sinPista + record.conPista;
+        const frases = [
+          'Mochi se ha quedado impresionado (aunque disimule mirando por la ventana).',
+          'Buen trabajo hoy. Nube, Galleta, Canela y Pimienta aprueban la sesión.',
+          'Pelusitas y Cruasán te guardan la próxima ronda cuando te apetezca.'
+        ];
+        document.getElementById('done-msg').textContent = pick(frases);
+        showScreen('screen-done');
+
+        // Enviar a Google Sheets (o encolar si no hay red)
+        await pushSessionOrQueue(record);
+        updateSyncDot();
+      }
+
+      // ============================================================
+      // 5. PUENTE CON GOOGLE SHEETS (doGet + doPost + COLA OFFLINE)
+      // ============================================================
+      function isConfigured() {
+        return Boolean(cfg.url && cfg.url.trim() && cfg.key && cfg.key.trim());
+      }
+
+      async function syncFromSheet(silent = true) {
+        if (!isConfigured()) return { ok: false, error: 'Sin configurar' };
+        try {
+          const url = `${cfg.url.trim()}?key=${encodeURIComponent(cfg.key.trim())}`;
+          const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+          const data = await res.json();
+          if (data && data.ok) {
+            sheetCache = {
+              updatedAt: data.updatedAt || new Date().toISOString(),
+              temario: data.temario || [],
+              ortografia: data.ortografia || [],
+              retosPersonalizados: data.retosPersonalizados || [],
+              historialReciente: data.historialReciente || []
+            };
+            saveJSON(KEYS.SHEET_CACHE, sheetCache);
+            updateSyncDot();
+            return { ok: true, data: sheetCache };
+          }
+          return { ok: false, error: (data && data.error) || 'Respuesta inválida' };
+        } catch (err) {
+          if (!silent) return { ok: false, error: String(err) };
+          return { ok: false, error: 'Sin conexión' };
+        }
+      }
+
+      async function pushSessionOrQueue(record) {
+        const queue = loadJSON(KEYS.QUEUE, []);
+        queue.push(record);
+        saveJSON(KEYS.QUEUE, queue);
+        await flushQueue();
+      }
+
+      async function flushQueue() {
+        const queue = loadJSON(KEYS.QUEUE, []);
+        if (!queue.length || !isConfigured()) return { ok: true, sent: 0, pending: queue.length };
+
+        try {
+          const res = await fetch(cfg.url.trim(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ key: cfg.key.trim(), sesiones: queue })
+          });
+          const data = await res.json();
+          if (data && data.ok) {
+            saveJSON(KEYS.QUEUE, []);
+            updateSyncDot();
+            return { ok: true, sent: data.guardadas || queue.length, pending: 0 };
+          }
+          return { ok: false, error: (data && data.error) || 'Error al guardar', pending: queue.length };
+        } catch (err) {
+          return { ok: false, error: 'Sin conexión (guardado en cola local)', pending: queue.length };
+        }
+      }
+
+      function updateSyncDot() {
+        const dot = document.getElementById('sync-dot');
+        const queue = loadJSON(KEYS.QUEUE, []);
+        dot.className = 'sync-dot';
+        if (queue.length > 0) {
+          dot.classList.add('pending');
+          dot.title = `${queue.length} sesión(es) pendiente(s) de enviar`;
+        } else if (isConfigured() && sheetCache.updatedAt) {
+          dot.classList.add('online');
+          dot.title = 'Conectado con Google Sheets';
+        }
+        const btnQueue = document.getElementById('btn-flush-queue');
+        if (btnQueue) btnQueue.textContent = `Reenviar pendientes (${queue.length})`;
+      }
+
+      // ============================================================
+      // 6. VOZ NATURAL EN ESPAÑOL (Web Speech API)
+      // ============================================================
+      let voicesList = [];
+
+      function toNaturalSpanish(raw) {
+        return String(raw || '')
+          .replace(/\*\*/g, '')
+          .replace(/____+/g, ' espacio en blanco ')
+          .replace(/\bm\.c\.m\./gi, 'mínimo común múltiplo')
+          .replace(/\bm\.c\.d\./gi, 'máximo común divisor')
+          .replace(/(\d+)\s*\/\s*2\b/g, '$1 medios')
+          .replace(/(\d+)\s*\/\s*3\b/g, '$1 tercios')
+          .replace(/(\d+)\s*\/\s*4\b/g, '$1 cuartos')
+          .replace(/(\d+)\s*\/\s*5\b/g, '$1 quintos')
+          .replace(/(\d+)\s*\/\s*6\b/g, '$1 sextos')
+          .replace(/(\d+)\s*\/\s*7\b/g, '$1 séptimos')
+          .replace(/(\d+)\s*\/\s*8\b/g, '$1 octavos')
+          .replace(/(\d+)\s*\/\s*10\b/g, '$1 décimos')
+          .replace(/(\d+),(\d+)/g, '$1 coma $2')
+          .replace(/×/g, ' por ')
+          .replace(/÷/g, ' entre ')
+          .replace(/−/g, ' menos ')
+          .replace(/\+/g, ' más ')
+          .replace(/=/g, ' igual a ')
+          .replace(/\bkm\b/g, 'kilómetros')
+          .replace(/\bkg\b/g, 'kilogramos')
+          .replace(/\bmin\b/g, 'minutos')
+          .replace(/\bh\b/g, 'horas')
+          .replace(/\?/g, ' qué número ');
+      }
+
+      function stopSpeech() {
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (_) {}
+        }
+      }
+
+      function speakQuestion(text) {
+        if (!('speechSynthesis' in window)) return;
+        stopSpeech();
+        const u = new SpeechSynthesisUtterance(toNaturalSpanish(text));
+        u.lang = 'es-ES';
+        u.rate = Number(cfg.rate) || 0.95;
+        u.pitch = Number(cfg.pitch) || 1.0;
+        if (cfg.voiceURI) {
+          const found = voicesList.find((v) => v.voiceURI === cfg.voiceURI);
+          if (found) u.voice = found;
+        } else {
+          const es = voicesList.find((v) => v.lang && v.lang.toLowerCase().startsWith('es'));
+          if (es) u.voice = es;
+        }
+        window.speechSynthesis.speak(u);
+      }
+
+      function populateVoices() {
+        if (!('speechSynthesis' in window)) return;
+        const all = window.speechSynthesis.getVoices() || [];
+        const es = all.filter((v) => v.lang && v.lang.toLowerCase().startsWith('es'));
+        voicesList = es.length ? es : all;
+
+        const sel = document.getElementById('voice-select');
+        sel.innerHTML = '';
+        if (!voicesList.length) {
+          sel.innerHTML = '<option value="">Voz predeterminada del móvil</option>';
+          return;
+        }
+        voicesList.forEach((v) => {
+          const opt = document.createElement('option');
+          opt.value = v.voiceURI;
+          opt.textContent = `${v.name} (${v.lang})`;
+          if (v.voiceURI === cfg.voiceURI) opt.selected = true;
+          sel.appendChild(opt);
+        });
+      }
+
+      // ============================================================
+      // 7. NAVEGACIÓN, PANEL PADRES Y EVENTOS
+      // ============================================================
+      function showScreen(id) {
+        stopSpeech();
+        document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        window.scrollTo(0, 0);
+      }
+
+      function applyModeUI() {
+        document.getElementById('mode-fuerte').classList.toggle('active', currentMode === 'FUERTE');
+        document.getElementById('mode-suave').classList.toggle('active', currentMode === 'SUAVE');
+        const auto = detectDefaultMode();
+        const label = document.getElementById('mode-hint');
+        label.textContent = currentMode === auto
+          ? (auto === 'SUAVE' ? 'Sugerido por la hora · tarde tranquila' : 'Sugerido por la hora · mente fresca')
+          : 'Modo elegido manualmente';
+      }
+
+      function renderParentPanel() {
+        document.getElementById('cfg-url').value = cfg.url || '';
+        document.getElementById('cfg-key').value = cfg.key || '';
+        document.getElementById('voice-rate').value = cfg.rate;
+        document.getElementById('rate-val').textContent = cfg.rate;
+        document.getElementById('voice-pitch').value = cfg.pitch;
+        document.getElementById('pitch-val').textContent = cfg.pitch;
+        document.getElementById('voice-auto').checked = Boolean(cfg.autoSpeak);
+        populateVoices();
+        updateSyncDot();
+        renderHistory();
+      }
+
+      function getCombinedHistory() {
+        const local = loadJSON(KEYS.HISTORY, []);
+        const remote = Array.isArray(sheetCache.historialReciente) ? sheetCache.historialReciente : [];
+        const map = new Map();
+        [...local, ...remote].forEach((r) => {
+          const k = `${r.fecha}_${r.hora}_${r.modo}_${r.retos}`;
+          if (!map.has(k)) map.set(k, r);
+        });
+        return Array.from(map.values()).slice(0, 12);
+      }
+
+      function renderHistory() {
+        const box = document.getElementById('history-list');
+        const items = getCombinedHistory();
+        if (!items.length) {
+          box.innerHTML = '<div class="status-note">Todavía no hay sesiones registradas.</div>';
+          return;
+        }
+        box.innerHTML = items.map((h) => `
+          <div class="history-item">
+            <div class="history-meta">${escapeHtml(h.fecha)} · ${escapeHtml(h.hora)} · ${escapeHtml(h.modo)} (${h.retos} retos)</div>
+            <div>Sin pista: ${h.sinPista} · Con pista: ${h.conPista} · Errores: ${h.errores} · Peldaño máx: ${h.peldanoMax}</div>
+            ${h.temasDuda ? `<div style="color:var(--muted);">Dudas: ${escapeHtml(h.temasDuda)}</div>` : ''}
+            ${h.ortografiaPendiente ? `<div style="color:var(--muted);">Ortografía: ${escapeHtml(h.ortografiaPendiente)}</div>` : ''}
+          </div>
+        `).join('');
+      }
+
+      // Eventos Inicio
+      document.getElementById('mode-fuerte').addEventListener('click', () => { currentMode = 'FUERTE'; applyModeUI(); });
+      document.getElementById('mode-suave').addEventListener('click', () => { currentMode = 'SUAVE'; applyModeUI(); });
+      document.getElementById('btn-start').addEventListener('click', () => startSession(currentMode));
+      document.getElementById('btn-done-home').addEventListener('click', () => showScreen('screen-home'));
+
+      // Eventos Sesión
+      document.getElementById('btn-exit-session').addEventListener('click', () => {
+        if (confirm('¿Volver al inicio? Esta sesión no se guardará.')) {
+          session = null;
+          showScreen('screen-home');
+        }
+      });
+      document.getElementById('btn-hint').addEventListener('click', openHint);
+      document.getElementById('btn-speak').addEventListener('click', () => {
+        if (session && session.currentQ) speakQuestion(session.currentQ.enunciado);
+      });
+      document.getElementById('btn-next').addEventListener('click', () => {
+        stopSpeech();
+        session.idx++;
+        renderNextQuestion();
+      });
+
+      // Modal PIN Padres
+      const pinModal = document.getElementById('pin-modal');
+      const pinInput = document.getElementById('pin-input');
+      const pinError = document.getElementById('pin-error');
+
+      document.getElementById('btn-open-parents').addEventListener('click', () => {
+        pinInput.value = '';
+        pinError.textContent = '';
+        pinModal.classList.add('open');
+        setTimeout(() => pinInput.focus(), 60);
+      });
+      document.getElementById('btn-pin-cancel').addEventListener('click', () => pinModal.classList.remove('open'));
+      document.getElementById('btn-pin-ok').addEventListener('click', () => {
+        if (pinInput.value.trim() === String(cfg.pin || '1234')) {
+          pinModal.classList.remove('open');
+          renderParentPanel();
+          showScreen('screen-parents');
+        } else {
+          pinError.textContent = 'PIN incorrecto';
+          pinInput.select();
+        }
+      });
+      document.getElementById('btn-close-parents').addEventListener('click', () => showScreen('screen-home'));
+
+      // Eventos Panel Padres
+      const cfgStatus = document.getElementById('cfg-status');
+      function setCfgStatus(msg, cls = '') {
+        cfgStatus.textContent = msg;
+        cfgStatus.className = 'status-note ' + cls;
+      }
+
+      document.getElementById('btn-save-cfg').addEventListener('click', () => {
+        cfg.url = document.getElementById('cfg-url').value.trim();
+        cfg.key = document.getElementById('cfg-key').value.trim();
+        saveJSON(KEYS.CFG, cfg);
+        updateSyncDot();
+        setCfgStatus('Configuración guardada en este móvil.', 'ok');
+      });
+
+      document.getElementById('btn-ping').addEventListener('click', async () => {
+        cfg.url = document.getElementById('cfg-url').value.trim();
+        cfg.key = document.getElementById('cfg-key').value.trim();
+        saveJSON(KEYS.CFG, cfg);
+        if (!isConfigured()) return setCfgStatus('Introduce URL y clave secreta primero.', 'err');
+        setCfgStatus('Probando conexión...');
+        try {
+          const res = await fetch(`${cfg.url}?key=${encodeURIComponent(cfg.key)}&action=ping`, { cache: 'no-store' });
+          const data = await res.json();
+          if (data && data.ok && data.pong) {
+            setCfgStatus('Conexión correcta con Google Sheets.', 'ok');
+          } else {
+            setCfgStatus('Error: ' + ((data && data.error) || 'clave o URL incorrecta'), 'err');
+          }
+        } catch (_) {
+          setCfgStatus('No se pudo conectar. Revisa URL y permisos de la Web App.', 'err');
+        }
+      });
+
+      document.getElementById('btn-sync-now').addEventListener('click', async () => {
+        setCfgStatus('Descargando temario y retos...');
+        const r = await syncFromSheet(false);
+        if (r.ok) {
+          const nT = r.data.temario.length;
+          const nO = r.data.ortografia.length;
+          const nR = r.data.retosPersonalizados.length;
+          setCfgStatus(`Sincronizado: ${nT} temas, ${nO} ortografía, ${nR} retos extra.`, 'ok');
+          renderHistory();
+        } else {
+          setCfgStatus('Error al sincronizar: ' + r.error, 'err');
+        }
+      });
+
+      document.getElementById('btn-flush-queue').addEventListener('click', async () => {
+        setCfgStatus('Enviando sesiones pendientes...');
+        const r = await flushQueue();
+        if (r.ok) {
+          setCfgStatus(r.sent ? `Enviadas ${r.sent} sesión(es) a Progreso.` : 'No hay sesiones pendientes.', 'ok');
+        } else {
+          setCfgStatus('No se pudo enviar: ' + r.error, 'err');
+        }
+        updateSyncDot();
+      });
+
+      // Voz
+      document.getElementById('voice-select').addEventListener('change', (e) => {
+        cfg.voiceURI = e.target.value;
+        saveJSON(KEYS.CFG, cfg);
+      });
+      document.getElementById('voice-rate').addEventListener('input', (e) => {
+        cfg.rate = Number(e.target.value);
+        document.getElementById('rate-val').textContent = cfg.rate;
+        saveJSON(KEYS.CFG, cfg);
+      });
+      document.getElementById('voice-pitch').addEventListener('input', (e) => {
+        cfg.pitch = Number(e.target.value);
+        document.getElementById('pitch-val').textContent = cfg.pitch;
+        saveJSON(KEYS.CFG, cfg);
+      });
+      document.getElementById('voice-auto').addEventListener('change', (e) => {
+        cfg.autoSpeak = e.target.checked;
+        saveJSON(KEYS.CFG, cfg);
+      });
+      document.getElementById('btn-test-voice').addEventListener('click', () => {
+        speakQuestion('Nube y Galleta reparten 12 ÷ 4 y buscan el m.c.m. de 4 y 6.');
+      });
+
+      // PIN
+      document.getElementById('btn-save-pin').addEventListener('click', () => {
+        const nuevo = document.getElementById('cfg-new-pin').value.trim();
+        const st = document.getElementById('pin-status');
+        if (!/^\d{4,6}$/.test(nuevo)) {
+          st.textContent = 'Usa entre 4 y 6 números.';
+          st.className = 'status-note err';
+          return;
+        }
+        cfg.pin = nuevo;
+        saveJSON(KEYS.CFG, cfg);
+        document.getElementById('cfg-new-pin').value = '';
+        st.textContent = 'PIN actualizado.';
+        st.className = 'status-note ok';
+      });
+
+      // Respaldo copiable
+      document.getElementById('btn-copy-backup').addEventListener('click', async () => {
+        const items = getCombinedHistory();
+        const st = document.getElementById('backup-status');
+        if (!items.length) {
+          st.textContent = 'No hay sesiones para copiar.';
+          return;
+        }
+        const lines = items.map((h) =>
+          `${h.fecha} ${h.hora} | ${h.modo} | ${h.retos} retos | Sin pista:${h.sinPista} Con pista:${h.conPista} Err:${h.errores} Peld:${h.peldanoMax} | Dudas:${h.temasDuda || '-'} | Orto:${h.ortografiaPendiente || '-'}`
+        ).join('\n');
+        try {
+          await navigator.clipboard.writeText(lines);
+          st.textContent = 'Resumen copiado al portapapeles.';
+          st.className = 'status-note ok';
+        } catch (_) {
+          st.textContent = 'No se pudo copiar automáticamente.';
+          st.className = 'status-note err';
+        }
+      });
+
+      // ============================================================
+      // 8. ARRANQUE INICIAL + SERVICE WORKER
+      // ============================================================
+      applyModeUI();
+      updateSyncDot();
+      populateVoices();
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      // Sincroniza silenciosamente al arrancar y vacía cola si volvió la cobertura
+      if (isConfigured()) {
+        syncFromSheet(true);
+        flushQueue();
+      }
+    })();
+  </script>
+</body>
+</html>
