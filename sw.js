@@ -1,5 +1,5 @@
-const CACHE_NAME = 'mates-oli-v1';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
+const CACHE_NAME = 'mates-oli-v2';
+const ASSETS = ['./', './index.html', './manifest.json', './icon.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
