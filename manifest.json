@@ -1,7 +1,7 @@
 {
-  "name": "Mates Oli",
-  "short_name": "Mates Oli",
-  "description": "Sesiones cortas de matemáticas y ortografía puente",
+  "name": "Oli",
+  "short_name": "Oli",
+  "description": "Sesiones cortas de matemáticas y ortografía",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -11,10 +11,10 @@
   "lang": "es",
   "icons": [
     {
-    "src": "./icon.png",
-    "sizes": "512x512",
-    "type": "image/png",
-    "purpose": "any maskable"
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
