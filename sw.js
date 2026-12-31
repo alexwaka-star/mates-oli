@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mates-oli-v2';
+const CACHE_NAME = 'oli-app-v2';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.png'];
 
 self.addEventListener('install', (event) => {
@@ -19,7 +19,6 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = event.request.url;
-  // Nunca cachear peticiones a Google Apps Script
   if (url.includes('script.google.com') || url.includes('googleusercontent.com') || event.request.method !== 'GET') {
     return;
   }
